@@ -1,5 +1,6 @@
 import { base } from '@/base.js';
 import { connection } from '@/connection.js';
+import { approvalActions } from '@/modules/approvalActions.js';
 import { instantTriggers } from '@/modules/instantTriggers.js';
 import { pollingTriggers } from '@/modules/pollingTriggers.js';
 import { postActions } from '@/modules/postActions.js';
@@ -12,5 +13,5 @@ export const app: AppDefinition = {
   connection,
   webhooks,
   rpcs,
-  modules: [...instantTriggers, ...pollingTriggers, ...postActions],
+  modules: [...instantTriggers, ...pollingTriggers, ...postActions, ...approvalActions],
 };
