@@ -10,6 +10,8 @@ export enum ModuleType {
   Universal = 12,
 }
 
+export type Communication = JsonObject | JsonObject[];
+
 export type ParameterType =
   | 'text'
   | 'select'
@@ -57,7 +59,7 @@ export type ModuleDefinition = {
   description: string;
   webhook?: string;
   crud?: 'create' | 'read' | 'update' | 'delete';
-  api: JsonObject;
+  api: Communication;
   parameters: Parameter[];
   expect: Parameter[];
   interface: InterfaceField[];
@@ -65,7 +67,7 @@ export type ModuleDefinition = {
   epoch?: JsonObject;
 };
 
-export type RpcDefinition = { name: string; label: string; api: JsonObject; parameters: Parameter[] };
+export type RpcDefinition = { name: string; label: string; api: Communication; parameters: Parameter[] };
 
 export type WebhookDefinition = {
   name: string;
