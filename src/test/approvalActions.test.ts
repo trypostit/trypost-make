@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 
 import { app } from '@/app.js';
-import { utcDate } from '@/iml.js';
 import { approvalActions } from '@/modules/approvalActions.js';
 import { noteInterface, noteOutput, postInterface, postOutput } from '@/outputs.js';
 import type { JsonObject } from '@/types/api.js';
@@ -21,7 +20,10 @@ const requestOf = (name: string): JsonObject => moduleNamed(name).api as JsonObj
 
 test('Approve a Post keeps the requested time unless a new one or now is given', () => {
   expect(requestOf('approve_post')).toMatchObject({ url: '/posts/{{parameters.post_id}}/approve', method: 'POST', response: { output: postOutput('rest', 'body') } });
-  expect(requestOf('approve_post').body).toEqual({ publish_now: '{{if(parameters.publish_now; true; undefined)}}', scheduled_at: utcDate('parameters.scheduled_at') });
+  expect(requestOf('approve_post').body).toEqual({
+    publish_now: '{{if(parameters.publish_now; true; undefined)}}',
+    scheduled_at: '{{if(parameters.publish_now; undefined; if(parameters.scheduled_at; formatDate(parameters.scheduled_at; "YYYY-MM-DDTHH:mm:ss[Z]"; "UTC"); undefined))}}',
+  });
   expect(moduleNamed('approve_post').interface).toEqual(postInterface);
 });
 

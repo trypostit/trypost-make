@@ -38,7 +38,6 @@ const statusField: Parameter = {
     { label: 'Draft', value: 'draft' },
     { label: 'Awaiting approval', value: 'pending_approval' },
     { label: 'Scheduled', value: 'scheduled' },
-    { label: 'Publishing', value: 'publishing' },
     { label: 'Published', value: 'published' },
     { label: 'Failed', value: 'failed' },
   ],

@@ -1,3 +1,4 @@
+import { postOutput } from '@/outputs.js';
 import type { JsonObject } from '@/types/api.js';
 import type { Parameter, WebhookDefinition } from '@/types/make.js';
 import type { WebhookEvent } from '@/types/webhook.js';
@@ -64,6 +65,14 @@ const condition = (event: WebhookEvent): string => {
   return `{{body.type = "${event}" && (!parameters.channel || body.data.social_account_id = parameters.channel)}}`;
 };
 
+const output = (event: WebhookEvent): JsonObject => {
+  if (event === 'post.deleted') {
+    return { id: '{{body.data.id}}', workspace_id: '{{body.data.workspace_id}}' };
+  }
+
+  return postOutput('webhook', 'body.data');
+};
+
 const parametersFor = (event: WebhookEvent): Parameter[] => {
   if (event === 'post.deleted') {
     return [];
@@ -77,7 +86,7 @@ export const webhookName = (event: WebhookEvent): string => `post_${event.replac
 export const webhookFor = (event: WebhookEvent): WebhookDefinition => ({
   name: webhookName(event),
   label: LABELS[event],
-  api: { condition: condition(event) },
+  api: { condition: condition(event), output: output(event) },
   parameters: parametersFor(event),
   attach: {
     url: '/webhooks',

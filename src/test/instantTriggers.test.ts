@@ -79,7 +79,15 @@ test('every other trigger outputs the shared post shape from the delivery data',
 
   expect(module.interface).toEqual(postInterface);
   expect(module.samples).toEqual(samplePost);
-  expect((module.api as JsonObject).output).toMatchObject({ id: '{{body.data.id}}', scheduled_at: expect.stringContaining('formatDate(body.data.scheduled_at;') });
+  expect((webhookFor('post.published').api as JsonObject).output).toMatchObject({
+    id: '{{body.data.id}}',
+    scheduled_at: expect.stringContaining('formatDate(body.data.scheduled_at;'),
+  });
+});
+
+test('the webhook shapes each delivery and the instant triggers make no request of their own', () => {
+  expect(instantTriggers.map((module) => module.api)).toEqual(instantTriggers.map(() => ({})));
+  expect((webhookFor('post.deleted').api as JsonObject).output).toEqual({ id: '{{body.data.id}}', workspace_id: '{{body.data.workspace_id}}' });
 });
 
 test('the app has one webhook and one instant trigger per event, linked by name', () => {

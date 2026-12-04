@@ -109,6 +109,13 @@ test('a module without an epoch writes no epoch section', async () => {
   expect(client.writes().has('module:watch_published_posts/samples')).toBe(true);
 });
 
+test('each webhook ends with a manual step to bind it to the connection, since the SDK cannot', async () => {
+  const report = await uploadApp(fakeClient({ app: testingApp }), target, fullApp);
+
+  expect(report.ok).toBe(true);
+  expect(report.steps).toContainEqual({ name: 'webhook watch_published_posts.connection', status: 'skipped', detail: 'bind it to the TryPost connection in the Make editor' });
+});
+
 const assets = { icon: new Uint8Array([1, 2, 3]), docs: '# TryPost\n' };
 
 test('the icon and docs are set once and the docs read back', async () => {

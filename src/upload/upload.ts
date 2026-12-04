@@ -195,6 +195,8 @@ export const uploadApp = async (
           () => client.webhooks.getSection(webhookName, section),
         );
       }
+
+      steps.push({ name: `webhook ${webhook.name}.connection`, status: 'skipped', detail: 'bind it to the TryPost connection in the Make editor' });
     }
 
     for (const rpc of definition.rpcs) {

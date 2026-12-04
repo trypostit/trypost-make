@@ -9,6 +9,12 @@ import type { JsonObject } from '@/types/api.js';
 import { ModuleType } from '@/types/make.js';
 import type { ModuleDefinition } from '@/types/make.js';
 
+test('Search Posts offers only the statuses the post list accepts', () => {
+  const status = (searches.find((module) => module.name === 'search_posts')?.expect ?? []).find((field) => field.name === 'status');
+
+  expect((status?.options as { value: string }[]).map((option) => option.value).sort()).toEqual(['draft', 'failed', 'pending_approval', 'published', 'scheduled']);
+});
+
 const SPEC_MODULES = [
   'watch_new_posts',
   'watch_scheduled_posts',

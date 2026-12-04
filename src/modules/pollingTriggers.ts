@@ -61,7 +61,7 @@ const watchPostsAwaitingApproval: ModuleDefinition = {
     output: postAwaitingApprovalOutput('item'),
     trigger: {
       id: '{{item.id}}{{item.approval_requested_at}}',
-      date: restDate('item.approval_requested_at'),
+      date: restDate('ifempty(item.approval_requested_at; item.updated_at)'),
       type: 'date',
       order: 'unordered',
     },

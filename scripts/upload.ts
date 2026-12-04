@@ -55,6 +55,14 @@ for (const step of report.steps) {
   console.log(`${step.status.padEnd(7)} ${step.name}${step.detail === undefined ? '' : ` — ${step.detail}`}`);
 }
 
-console.log(report.ok ? `Uploaded ${target.appName} v${target.appVersion}.` : 'Upload stopped.');
+const manualSteps = report.steps.filter((step) => step.status === 'skipped').length;
+
+if (!report.ok) {
+  console.log('Upload stopped.');
+} else if (manualSteps > 0) {
+  console.log(`Uploaded ${target.appName} v${target.appVersion}; ${manualSteps} manual steps left (marked skipped above).`);
+} else {
+  console.log(`Uploaded ${target.appName} v${target.appVersion}.`);
+}
 
 process.exitCode = report.ok ? 0 : 1;

@@ -1,4 +1,4 @@
-import { postInterface, postOutput } from '@/outputs.js';
+import { postInterface } from '@/outputs.js';
 import { samplePost } from '@/samples.js';
 import { ModuleType } from '@/types/make.js';
 import type { InterfaceField, ModuleDefinition } from '@/types/make.js';
@@ -36,7 +36,7 @@ const postTrigger = (trigger: InstantTrigger): ModuleDefinition => ({
   label: trigger.label,
   description: trigger.description,
   webhook: webhookName(trigger.event),
-  api: { output: postOutput('webhook', 'body.data') },
+  api: {},
   parameters: [],
   expect: [],
   interface: postInterface,
@@ -49,7 +49,7 @@ const watchDeletedPosts: ModuleDefinition = {
   label: 'Watch Deleted Posts',
   description: 'Triggers when a post is deleted in TryPost. Only its ID is sent.',
   webhook: webhookName('post.deleted'),
-  api: { output: { id: '{{body.data.id}}', workspace_id: '{{body.data.workspace_id}}' } },
+  api: {},
   parameters: [],
   expect: [],
   interface: deletedInterface,

@@ -16,7 +16,7 @@ const approvePost: ModuleDefinition = {
   api: {
     url: '/posts/{{parameters.post_id}}/approve',
     method: 'POST',
-    body: { publish_now: '{{if(parameters.publish_now; true; undefined)}}', scheduled_at: utcDate('parameters.scheduled_at') },
+    body: { publish_now: '{{if(parameters.publish_now; true; undefined)}}', scheduled_at: `{{if(parameters.publish_now; undefined; ${utcDate('parameters.scheduled_at').slice(2, -2)})}}` },
     response: { output: postOutput('rest', 'body') },
   },
   parameters: [],

@@ -38,6 +38,11 @@ test('Watch Posts Awaiting Approval reads pending posts and fires again for a po
   expect(trigger.id).toBe('{{item.id}}{{item.approval_requested_at}}');
 });
 
+test('a pending post without a request time is dated by its last change instead of failing the poll', () =>
+  expect((responseOf('watch_posts_awaiting_approval').trigger as JsonObject).date).toBe(
+    '{{parseDate(ifempty(item.approval_requested_at; item.updated_at); "YYYY-MM-DD HH:mm:ss"; "UTC")}}',
+  ));
+
 test('the awaiting-approval output keeps the real post id actions take', () =>
   expect(responseOf('watch_posts_awaiting_approval').output).toMatchObject({ id: '{{item.id}}', approval_requested_at: expect.any(String) }));
 
