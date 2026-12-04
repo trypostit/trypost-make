@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://github.com/trypostit/trypost-make/actions/workflows/ci.yml"><img src="https://github.com/trypostit/trypost-make/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <a href="https://www.make.com/en/integrations"><img src="https://img.shields.io/badge/Make-custom%20app-6d00cc.svg" alt="Make custom app"></a>
 </p>
 
 <p align="center">
@@ -27,6 +28,9 @@
 
 Post to **Instagram, TikTok, LinkedIn, X, Threads, Bluesky, Mastodon, Facebook, YouTube, Pinterest, Telegram, Discord and Google Business Profile**.
 
+> [!NOTE]
+> The app is not listed on Make yet. It will be shared here and submitted for Make's review once it is uploaded and tested.
+
 ## What you can build
 
 - **Blog to social:** a new RSS item or WordPress post goes to a channel's queue.
@@ -35,6 +39,17 @@ Post to **Instagram, TikTok, LinkedIn, X, Threads, Bluesky, Mastodon, Facebook, 
 - **Approvals in Slack:** a post waiting for approval is announced to the approvers.
 - **Ideas from anywhere:** a Trello card or Notion page becomes an idea on the TryPost board.
 - **Weekly report:** every Monday, the workspace analytics go into a spreadsheet row.
+
+### Example scenarios
+
+```
+RSS › Watch RSS feed items        →  TryPost › Create a Post (Add to the queue)
+Google Sheets › Watch New Rows    →  TryPost › Create a Post (Schedule at a date and time)
+TryPost › Watch Published Posts   →  Slack › Create a Message
+TryPost › Watch Failed Posts      →  Gmail › Send an Email
+TryPost › Watch Posts Awaiting Approval  →  Slack › Create a Message
+Schedule (weekly)                 →  TryPost › Get Workspace Analytics  →  Google Sheets › Add a Row
+```
 
 ## Triggers
 
@@ -112,6 +127,22 @@ npm run upload -- --dry-run
 ```
 
 The app is written as typed objects in `src/` and rendered to the JSON sections Make's editor stores. The tests check every request and output against Make's own editor schemas, and the uploader against a fake Make API.
+
+### Project layout
+
+```
+src/
+├── app.ts               # the whole app: base, connection, webhooks, RPCs and modules
+├── base.ts              # base URL, auth header, error handling, sanitized logs
+├── connection.ts        # API key connection, tested with GET /workspace
+├── webhooks.ts          # one TryPost webhook per instant trigger (attach / detach)
+├── rpcs.ts              # dropdowns: channels, labels, ideas, posts, boards…
+├── fields.ts            # shared input fields (channel, status, media, labels, network settings)
+├── outputs.ts           # one output shape per object (post, idea, account, label, note)
+├── modules/             # triggers, actions, searches and Make an API Call
+├── upload/              # uploads every section with @makehq/sdk and reads it back
+└── test/                # Vitest suites and Make's editor JSON schemas
+```
 
 To point the app at a local TryPost while developing, set `TRYPOST_API_URL` (for example `https://trypost.test/api`) before rendering or uploading. The published app always uses TryPost Cloud.
 
