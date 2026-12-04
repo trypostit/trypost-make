@@ -1,0 +1,58 @@
+import { existsSync } from 'node:fs';
+
+import { Make } from '@makehq/sdk';
+
+import { app } from '@/app.js';
+import { fakeClient } from '@/test/fixtures/fakeClient.js';
+import type { ManagementClient, UploadTarget } from '@/upload/client.js';
+import { uploadApp } from '@/upload/upload.js';
+
+const ZONE = /^[a-z0-9-]+\.make\.com$/;
+
+const flags = new Set(process.argv.slice(2));
+
+const dryRun = flags.has('--dry-run');
+
+const required = (name: string): string => {
+  const value = process.env[name];
+
+  if (value === undefined || value.trim() === '') {
+    throw new Error(`${name} is missing from .env.local`);
+  }
+
+  return value.trim();
+};
+
+const realClient = (): ManagementClient => {
+  const zone = required('MAKE_ZONE');
+
+  if (!ZONE.test(zone)) {
+    throw new Error('MAKE_ZONE must look like us1.make.com');
+  }
+
+  const make = new Make(required('MAKE_API_KEY'), zone);
+
+  return { ...make.sdk, fetch: make.fetch.bind(make) };
+};
+
+if (existsSync('.env.local')) {
+  process.loadEnvFile('.env.local');
+}
+
+const target: UploadTarget = {
+  appName: process.env.MAKE_APP_NAME?.trim() || 'trypost-testing',
+  appVersion: Number(process.env.MAKE_APP_VERSION ?? '1'),
+  confirmPublicApp: flags.has('--confirm-public-app'),
+};
+
+const client = dryRun ? fakeClient({ app: { name: target.appName, version: target.appVersion, public: false } }) : realClient();
+
+const report = await uploadApp(client, target, app);
+
+for (const step of report.steps) {
+  console.log(`${step.status.padEnd(7)} ${step.name}${step.detail === undefined ? '' : ` — ${step.detail}`}`);
+}
+
+console.log(report.ok ? `Uploaded ${target.appName} v${target.appVersion}.` : 'Upload stopped.');
+
+process.exitCode = report.ok ? 0 : 1;

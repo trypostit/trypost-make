@@ -5,33 +5,33 @@ import type { AppDefinition } from '@/types/make.js';
 
 export type RenderedApp = Map<string, string>;
 
-const pretty = (section: unknown): string => `${JSON.stringify(section, null, 2)}\n`;
+export const sectionText = (section: unknown): string => `${JSON.stringify(section, null, 2)}\n`;
 
 export const render = (app: AppDefinition): RenderedApp => {
   const files: RenderedApp = new Map();
 
-  files.set('base.json', pretty(app.base));
-  files.set('connection/api.json', pretty(app.connection.api));
-  files.set('connection/parameters.json', pretty(app.connection.parameters));
+  files.set('base.json', sectionText(app.base));
+  files.set('connection/api.json', sectionText(app.connection.api));
+  files.set('connection/parameters.json', sectionText(app.connection.parameters));
 
   for (const webhook of app.webhooks) {
     for (const section of ['api', 'parameters', 'attach', 'detach'] as const) {
-      files.set(`webhooks/${webhook.name}/${section}.json`, pretty(webhook[section]));
+      files.set(`webhooks/${webhook.name}/${section}.json`, sectionText(webhook[section]));
     }
   }
 
   for (const rpc of app.rpcs) {
-    files.set(`rpcs/${rpc.name}/api.json`, pretty(rpc.api));
-    files.set(`rpcs/${rpc.name}/parameters.json`, pretty(rpc.parameters));
+    files.set(`rpcs/${rpc.name}/api.json`, sectionText(rpc.api));
+    files.set(`rpcs/${rpc.name}/parameters.json`, sectionText(rpc.parameters));
   }
 
   for (const module of app.modules) {
     for (const section of ['api', 'parameters', 'expect', 'interface', 'samples'] as const) {
-      files.set(`modules/${module.name}/${section}.json`, pretty(module[section]));
+      files.set(`modules/${module.name}/${section}.json`, sectionText(module[section]));
     }
 
     if (module.epoch !== undefined) {
-      files.set(`modules/${module.name}/epoch.json`, pretty(module.epoch));
+      files.set(`modules/${module.name}/epoch.json`, sectionText(module.epoch));
     }
   }
 
