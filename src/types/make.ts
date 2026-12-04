@@ -50,7 +50,9 @@ export type Parameter = {
   validate?: JsonObject;
 };
 
-export type InterfaceField = { name: string; type: ParameterType; label: string; time?: boolean; spec?: InterfaceField[] };
+export type ArrayItemSpec = { type: ParameterType; label?: string };
+
+export type InterfaceField = { name: string; type: ParameterType; label: string; time?: boolean; spec?: InterfaceField[] | ArrayItemSpec };
 
 export type ModuleDefinition = {
   name: string;
