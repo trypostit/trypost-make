@@ -75,7 +75,7 @@ export type WebhookDefinition = {
   api: JsonObject;
   parameters: Parameter[];
   attach: JsonObject;
-  detach: JsonObject;
+  detach: Communication;
 };
 
 export type ConnectionDefinition = { label: string; api: JsonObject; parameters: Parameter[] };
