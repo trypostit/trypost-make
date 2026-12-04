@@ -2,7 +2,7 @@ import type { JSONValue } from '@makehq/sdk';
 
 import { sectionText } from '@/render.js';
 import type { AppDefinition, ModuleDefinition } from '@/types/make.js';
-import type { ManagementClient, UploadReport, UploadStep, UploadTarget } from '@/upload/client.js';
+import type { AppAssets, ManagementClient, UploadReport, UploadStep, UploadTarget } from '@/upload/client.js';
 
 const CONNECTION_TYPE = 'basic';
 
@@ -87,7 +87,12 @@ const moduleSections = (module: ModuleDefinition): [string, unknown][] => {
   return sections;
 };
 
-export const uploadApp = async (client: ManagementClient, target: UploadTarget, definition: AppDefinition): Promise<UploadReport> => {
+export const uploadApp = async (
+  client: ManagementClient,
+  target: UploadTarget,
+  definition: AppDefinition,
+  assets?: AppAssets,
+): Promise<UploadReport> => {
   const steps: UploadStep[] = [];
   const { appName, appVersion } = target;
 
@@ -129,6 +134,16 @@ export const uploadApp = async (client: ManagementClient, target: UploadTarget, 
       (body) => client.apps.setSection(appName, appVersion, 'base', body),
       () => client.apps.getSection(appName, appVersion, 'base'),
     );
+
+    if (assets !== undefined) {
+      await step('icon', () => client.apps.setIcon(appName, appVersion, assets.icon));
+      await step('docs', () => client.apps.setDocs(appName, appVersion, assets.docs));
+      await step('docs.readback', async () => {
+        if ((await client.apps.getDocs(appName, appVersion)).trim() !== assets.docs.trim()) {
+          throw new UploadStopped('the docs Make returned differ from the ones sent');
+        }
+      });
+    }
 
     const connectionName = await step('connection', async () => {
       const found = (await client.connections.list(appName)).find((item) => item.label === definition.connection.label);

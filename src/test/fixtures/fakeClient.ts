@@ -98,6 +98,18 @@ export const fakeClient = (options: FakeOptions): FakeClient => {
 
         return true;
       },
+      setDocs: async (_name, _version, docs) => {
+        record('setDocs');
+        writes.set('docs', docs);
+
+        return true;
+      },
+      getDocs: async () => {
+        record('getDocs');
+        const stored = writes.get('docs') ?? '';
+
+        return options.corruptReadback === 'docs' ? 'corrupted' : stored;
+      },
     },
     connections: {
       list: async () => {

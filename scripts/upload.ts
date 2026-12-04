@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { Make } from '@makehq/sdk';
 
@@ -47,7 +47,9 @@ const target: UploadTarget = {
 
 const client = dryRun ? fakeClient({ app: { name: target.appName, version: target.appVersion, public: false } }) : realClient();
 
-const report = await uploadApp(client, target, app);
+const assets = { icon: new Uint8Array(readFileSync('assets/icon.png')), docs: readFileSync('src/docs.md', 'utf8') };
+
+const report = await uploadApp(client, target, app, assets);
 
 for (const step of report.steps) {
   console.log(`${step.status.padEnd(7)} ${step.name}${step.detail === undefined ? '' : ` — ${step.detail}`}`);

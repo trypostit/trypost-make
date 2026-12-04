@@ -108,3 +108,23 @@ test('a module without an epoch writes no epoch section', async () => {
   expect(client.writes().has('module:watch_published_posts/epoch')).toBe(false);
   expect(client.writes().has('module:watch_published_posts/samples')).toBe(true);
 });
+
+const assets = { icon: new Uint8Array([1, 2, 3]), docs: '# TryPost\n' };
+
+test('the icon and docs are set once and the docs read back', async () => {
+  const client = fakeClient({ app: testingApp });
+  const report = await uploadApp(client, target, fullApp, assets);
+
+  expect(report.ok).toBe(true);
+  expect(client.count('setIcon')).toBe(1);
+  expect(client.count('setDocs')).toBe(1);
+  expect(report.steps.map((step) => step.name)).toEqual(expect.arrayContaining(['icon', 'docs', 'docs.readback']));
+});
+
+test('docs that read back differently stop the upload', async () => {
+  const client = fakeClient({ app: testingApp, corruptReadback: 'docs' });
+  const report = await uploadApp(client, target, fullApp, assets);
+
+  expect(report.ok).toBe(false);
+  expect(report.steps.at(-1)).toMatchObject({ name: 'docs.readback', status: 'failed' });
+});
